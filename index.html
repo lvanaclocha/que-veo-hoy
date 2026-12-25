@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Qué veo hoy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://static.tvmaze.com https://upload.wikimedia.org https://que-veo-hoy-n0lj.netlify.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Tres propuestas para esta noche, sin conexión y con tus datos solo en tu dispositivo.">
+<meta name="theme-color" content="#efbf93" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#4a3125" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Qué veo hoy">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="Qué veo hoy">
+<meta property="og:description" content="Tres propuestas para esta noche, según tu gusto y tus plataformas.">
+<meta property="og:image" content="https://lvanaclocha.github.io/que-veo-hoy/i/512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="i/180.png">
+<link rel="icon" href="i/192.png">
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<header>
+  <div class="in">
+    <h1>Qué veo hoy</h1>
+    <nav aria-label="Secciones">
+      <a href="#hoy">Hoy</a><a href="#novedades">Novedades</a><a href="#titulos">Mis títulos</a><a href="#perfil">Mi perfil</a>
+    </nav>
+  </div>
+</header>
+<p id="aviso" role="status" hidden></p>
+<div id="instalar" hidden>
+  <img src="i/180.png" alt="">
+  <h2>Ponla en tu pantalla de inicio</h2>
+  <p>Así se abre como una app, funciona sin conexión y guarda tus datos en este dispositivo.</p>
+  <ol>
+    <li>Pulsa <b>Compartir</b>, el cuadrado con una flecha hacia arriba. Si no lo ves, está dentro del botón <b>···</b>.</li>
+    <li>Elige <b>Añadir a pantalla de inicio</b>. Puede estar más abajo o en «Ver más».</li>
+    <li>Pulsa <b>Añadir</b>, cierra Safari y ábrela desde su icono.</li>
+  </ol>
+  <button id="aqui">Usarla en el navegador, sin instalar</button>
+</div>
+<input type="file" id="archivo" accept=".json,application/json" hidden>
+
+<main>
+  <section id="v-hoy" hidden>
+    <div id="hero">
+      <svg viewBox="0 0 640 420" aria-hidden="true">
+        <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#ffdf9a"/><stop offset=".5" stop-color="#ffdf9a" stop-opacity=".32"/><stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/></radialGradient><clipPath id="cv"><path d="M96 262V130a78 78 0 0 1 156 0v132z"/></clipPath><clipPath id="cb"><path d="M326 330V160q0-52 52-52h62q52 0 52 52v170z"/></clipPath></defs>
+        <path d="M84 270V130a90 90 0 0 1 180 0v140z" fill="var(--sill)"/>
+        <g clip-path="url(#cv)"><path d="M90 40h170v230H90z" fill="url(#gs)"/><circle cx="204" cy="170" r="30" fill="var(--sun)"/><path d="M90 214q44-34 88-8t84-14v80H90z" fill="var(--hill)" opacity=".6"/><path d="M90 240q50-26 100-6t72-8v50H90z" fill="var(--hill)"/></g>
+        <path d="M171 52h6v210h-6zM96 156h156v6H96z" fill="var(--sill)"/><path d="M74 262h200v13H74z" fill="var(--sill)"/><path d="M80 275h188v5H80z" fill="var(--wood)" opacity=".2"/>
+        <ellipse cx="410" cy="381" rx="222" ry="27" fill="var(--rug)"/><ellipse cx="410" cy="380" rx="188" ry="20" fill="none" stroke="var(--pot)" stroke-width="3" opacity=".55"/>
+        <circle cx="566" cy="116" r="135" fill="url(#gl)" opacity="var(--glow)"/>
+        <path d="M563 118h6v240h-6z" fill="var(--wood)"/><ellipse cx="566" cy="360" rx="31" ry="7" fill="var(--wood)"/><path d="M524 124l17-62h50l17 62q-42 10-84 0z" fill="#ffe2a6"/><path d="M581 62h10l17 62q-10 3-20 4z" fill="#f0b965"/>
+        <ellipse cx="412" cy="374" rx="122" ry="11" fill="var(--wood)" opacity=".28"/>
+        <path d="M322 346h12l-4 28h-8zM486 346h12v28h-8z" fill="var(--wood)"/>
+        <g clip-path="url(#cb)"><path d="M320 100h180v240H320z" fill="var(--ch1)"/><path d="M462 100h40v240h-40q14-120 0-240z" fill="var(--ch2)"/><path d="M334 170q0-52 46-54" stroke="var(--ch3)" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+        <rect x="370" y="182" width="78" height="76" rx="17" transform="rotate(-9 409 220)" fill="var(--miel)"/><path d="M378 240l64-54M374 214l34-28M402 254l44-38" stroke="var(--pot)" stroke-width="4" opacity=".6" stroke-linecap="round"/>
+        <rect x="326" y="262" width="168" height="50" rx="20" fill="var(--ch3)"/><rect x="318" y="302" width="184" height="52" rx="12" fill="var(--ch2)"/>
+        <path d="M356 266q2-34 48-34 46 0 52 34z" fill="#c9824c"/><path d="M356 266q-14-2-14-16 0-18 20-19l-1-10 11 8h8l10-8 1 13q8 8 4 20-5 12-22 12z" fill="#d9965f"/><path d="M455 264q22-2 18-18-3-9-10-4" stroke="#c9824c" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M354 247q4 4 8 0M372 247q4 4 8 0" stroke="#5a321d" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M410 234q-6 9-3 17M426 236q-6 9-3 17" stroke="#9d5f33" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <rect x="296" y="222" width="46" height="132" rx="23" fill="var(--ch1)"/><path d="M304 246q2-15 15-16" stroke="var(--ch3)" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="478" y="222" width="46" height="132" rx="23" fill="var(--ch2)"/>
+        <path d="M472 240q0-24 28-24t30 24l4 92q-32 9-60 0z" fill="#fbe7cd"/><path d="M473 262q28 8 58 0M474 288q28 8 59 0M474 312q30 8 60 0" stroke="var(--pot)" stroke-width="6" fill="none"/><path d="M477 333v12M489 335v12M501 336v12M513 335v12M525 333v12" stroke="#fbe7cd" stroke-width="4" stroke-linecap="round"/>
+        <path d="M250 294h9l-4 72h-5zM216 294h-9l4 72h5z" fill="var(--wood)"/><ellipse cx="233" cy="291" rx="46" ry="9" fill="var(--wood)"/><ellipse cx="233" cy="288" rx="46" ry="8" fill="var(--pot)"/>
+        <path d="M236 256h32v22q0 9-9 9h-14q-9 0-9-9z" fill="#fff4e2"/><path d="M268 262q12 0 11 9t-12 8" stroke="#fff4e2" stroke-width="4" fill="none"/><path d="M196 279h34v7h-34zM199 272h30v7h-30z" fill="var(--miel)"/><path d="M196 279h34v3h-34z" fill="#fff4e2"/>
+        <path class="vaho" d="M247 248q-5-7 0-14t0-14M258 248q-5-7 0-14t0-14" stroke="#fff8ec" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M46 320Q38 210 4 176q48 14 50 90 4-92 44-118-14 48-34 116 22-44 58-46-44 36-62 104z" fill="var(--leaf)"/><path d="M50 320Q56 220 30 142q42 40 34 122 8-30 22-44-16 50-26 100z" fill="var(--leaf2)"/>
+        <path d="M20 306h72l-9 62H29z" fill="var(--pot)"/><path d="M70 306h22l-9 62H66z" fill="var(--wood)" opacity=".22"/><rect x="15" y="299" width="82" height="14" rx="6" fill="var(--pot)"/>
+      </svg>
+      <div class="txt">
+        <p id="saludo"></p>
+        <h2 id="elt">¿Qué te apetece hoy?</h2>
+        <div id="elige" role="group" aria-labelledby="elt">
+          <button data-modo="seguir" aria-pressed="false"><b>Seguir con lo que estoy viendo</b><span id="elsub"></span></button>
+          <button data-modo="nuevo" aria-pressed="false"><b>Empezar algo nuevo</b><span>Tres propuestas para ti</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="primera" hidden>
+      <div id="pri1">
+        <h2>¿Qué plataformas tienes?</h2>
+        <p>Cada noche te propongo tres películas o series que puedas ver en ellas. Lo que apuntes se queda en este dispositivo.</p>
+        <div id="priplats" class="chips" role="group" aria-label="Tus plataformas"></div>
+        <p id="pripocos" class="nota"></p>
+        <div class="fila"><button id="priok" class="pri" disabled>Empezar</button><button class="sec instala" hidden>Instalar la app</button></div>
+        <p class="nota pricopia">¿Ya la usas en otro dispositivo o tienes un archivo con tus datos? <button id="pricarga">Cargar archivo</button></p>
+        <p id="primsg" role="status"></p>
+      </div>
+      <div id="pri2" hidden>
+        <h2 tabindex="-1">Ahora, tu gusto</h2>
+        <p>Te enseño títulos conocidos. Pon nota a los que hayas visto y pasa los demás. Con unas diez notas ya empiezo a acertar.</p>
+        <div class="fila"><button id="prironda" class="pri">Poner notas</button><button id="priluego" class="sec">Ahora no</button></div>
+      </div>
+    </div>
+    <p id="esta" hidden></p>
+    <div id="seguir" hidden>
+      <p id="segvacio">Todavía no has apuntado nada en curso. Dime qué estás viendo y la próxima vez lo tendrás aquí.</p>
+      <div id="seglista" class="lista"></div>
+      <button id="segmas" class="sec">Añadir algo que estoy viendo</button>
+    </div>
+    <div id="nuevo" hidden>
+    <div id="filtros"></div>
+    <div id="picks"></div>
+    <p class="nota" id="conf"></p>
+    <form id="pedir" class="banda">
+      <h2>¿Nada te convence?</h2>
+      <p>Dilo con tus palabras. Preparo la petición con tus gustos, tus plataformas y lo que ya has visto, y tú la envías desde el menú de compartir al asistente que uses, como Claude o ChatGPT.</p>
+      <div class="fila"><input id="ask" maxlength="300" autocomplete="off" placeholder="Algo como Slow Horses, pero más ligero" aria-label="Qué te apetece ver"><button class="pri">Pedir ideas</button></div>
+      <div id="ideas" aria-live="polite"></div>
+    </form>
+    </div>
+    <div id="ci" aria-live="polite" hidden></div>
+  </section>
+
+  <section id="v-novedades" hidden>
+    <div class="cab"><div><h2>Novedades en tus plataformas</h2><p id="novfecha" class="nota"></p></div><button id="novbus" class="sec">Buscar ahora</button></div>
+    <p id="novmsg" role="status"></p>
+    <div id="novlista" class="lista"></div>
+    <p id="novfuentes" class="nota"></p>
+  </section>
+
+  <section id="v-titulos" hidden>
+    <div class="cab"><h2>Mis títulos</h2><div class="fila"><button id="puntuar" class="pri" hidden></button><button id="anadir" class="sec">Añadir un título</button></div></div>
+    <div id="segs" class="chips"></div>
+    <input id="buscar" type="search" placeholder="Buscar en mis títulos" aria-label="Buscar en mis títulos">
+    <div id="mislista" class="lista"></div>
+  </section>
+
+  <section id="v-perfil" hidden>
+    <div class="dos">
+      <div>
+        <h2>Mis plataformas</h2>
+        <p>Apaga las que des de baja: sus títulos dejan de salir al momento.</p>
+        <div id="plats"></div>
+      </div>
+      <div>
+        <h2>Tus datos en este dispositivo</h2>
+        <p>Todo se guarda aquí dentro. Si borras la app de la pantalla de inicio, se pierde, así que guarda una copia de vez en cuando.</p>
+        <p>La misma copia sirve para pasar tus títulos del iPhone al iPad o al revés: al cargarla se juntan y, si un título está en los dos, queda lo último que apuntaste.</p>
+        <button id="importar" class="pri">Cargar archivo</button>
+        <button id="copia" class="sec">Preparar una copia</button>
+        <p id="datmsg" role="status"></p>
+        <p class="nota">La copia lleva tu historial y tus notas. Es solo para ti: para invitar a alguien, usa «Compartir el enlace».</p>
+        <h2 style="margin-top:34px">Compartir la app</h2>
+        <p>Cada persona empieza de cero, con sus plataformas y sus notas. Nadie ve las tuyas.</p>
+        <button id="comparte" class="sec">Compartir el enlace</button>
+        <button class="sec instala" hidden>Instalar la app</button>
+        <p id="commsg" role="status"></p>
+        <h2 style="margin-top:34px">Afinar tu gusto</h2>
+        <p>Te enseño títulos conocidos y me dices si los has visto y qué te parecieron.</p>
+        <button id="ronda" class="sec">Ronda rápida: ¿la has visto?</button>
+      </div>
+    </div>
+    <h2>Lo que sé de tu gusto</h2>
+    <p id="gustoexp"></p>
+    <div id="gusto"></div>
+    <div class="banda">
+      <h2>Tu retrato</h2>
+      <p>Tu gusto, contado con tus palabras. Lo que pongas aquí va en la petición cuando pides ideas.</p>
+      <textarea id="retrato" rows="5" maxlength="1500" aria-label="Tu retrato" placeholder="Todavía vacío. Por ejemplo: me gustan los thrillers lentos y no soporto el terror."></textarea>
+      <div class="fila"><button id="retsave" class="sec">Guardar cambios</button><button id="retgen" hidden></button></div>
+    </div>
+    <h2>Cómo elige</h2>
+    <p class="ancho">Primero descarta lo que has visto, lo vetado, lo que no está en tus plataformas y lo que no te da tiempo a ver. Lo que queda se ordena por tus notas: un 10 en una serie de espías empuja a los espías, y un 3 los frena. Un «Hoy no» solo cuenta hoy; un «Nunca» es para siempre, aunque puedes deshacerlo en Mis títulos.</p>
+    <p class="nota ancho">La plataforma de los títulos del catálogo inicial es orientativa. Cada ficha enlaza a JustWatch para comprobar dónde está hoy.</p>
+    <p class="nota ancho">Carteles de <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> y <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>. Notas medias de <a href="https://www.filmaffinity.com/es/" target="_blank" rel="noopener">FilmAffinity</a>. Esta app es personal y no tiene relación con ellas ni con las plataformas.</p>
+  </section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><button class="x" aria-label="Cerrar">×</button><div id="dc"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script src="local.js"></script>
+</body></html>

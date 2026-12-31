@@ -186,7 +186,6 @@ main{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 #instalar ol{padding-left:24px;margin:18px 0 22px}#instalar li{margin-bottom:12px}
 #instalar #aqui{background:none;text-decoration:underline;text-underline-offset:4px;padding-inline:0}
 #primera{background:var(--pan2);border-radius:28px;padding:26px clamp(18px,3vw,32px) 28px;margin:0 0 34px}
-#mudanza{background:var(--pan2);border-radius:28px;padding:26px clamp(18px,3vw,32px) 28px;margin:22px 0 34px}#mudanza ol{padding-left:24px;margin:14px 0 20px}#mudanza li{margin-bottom:10px}
 #mudmsg:empty,#datmsg:empty,#primsg:empty,#novmsg:empty,#commsg:empty,#pripocos:empty{display:none}
 #mudmsg,#datmsg,#primsg,#commsg{margin:14px 0 0}
 .sin-datos #elt,.sin-datos #elige{display:none}

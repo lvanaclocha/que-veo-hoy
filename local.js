@@ -1,7 +1,7 @@
 'use strict';
 /* Lo propio de la app instalada: instalación, bienvenida, archivo de datos, novedades y compartir */
 (() => {
-  const CASA = 'https://lvanaclocha.github.io/que-veo-hoy/', BUZON = 'https://que-veo-hoy-n0lj.netlify.app/api/novedades';
+  const CASA = 'https://lvanaclocha.github.io/que-veo-hoy/', BUZON = 'https://raw.githubusercontent.com/lvanaclocha/que-veo-hoy/refs/heads/claude/novedades/novedades.json';
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const instalada = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const uno = (n, a, b) => `${n} ${n === 1 ? a : b}`;
@@ -17,7 +17,7 @@
 
   /* Cargar archivo */
   const arch = $('#archivo'), msg = $('#datmsg'), pide = () => arch.click();
-  const estado = t => { msg.textContent = t; $('#primsg').textContent = t; if ($('#mudcopia')) { $('#mudmsg').textContent = t; $('#mudcopia').textContent = $('#copia').textContent; } };
+  const estado = t => { msg.textContent = t; $('#primsg').textContent = t; };
   for (const b of ['#importar', '#pricarga']) $(b).onclick = pide;
   arch.onchange = async () => {
     const f = arch.files[0]; if (!f) return; estado('Cargando. Puede tardar unos segundos…');

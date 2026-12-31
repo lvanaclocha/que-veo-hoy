@@ -39,7 +39,7 @@ function casar(x) {             // si ya lo conocemos con otro nombre de ficha, 
   const n = norm(x.t); for (const o of [...S.cat.values(), ...S.mios.values()]) if (norm(o.t) === n && o.k === x.k) return { ...x, id: o.id };
   return x;
 }
-const info = id => { const a = S.cat.get(id), n = S.nov?.items?.find(x => x.id === id), i = S.ideas.find(x => x.id === id), m = S.mios.get(id); return (a || n || i || m) && { ...m, ...i, ...n, ...a, ...(n?.d ? { d: n.d } : {}), ...(n?.temp ? { temp: n.temp } : {}), estado: m?.estado, nota: m?.nota, at: m?.at, hoyno: m?.hoyno }; };
+const info = id => { const a = S.cat.get(id), n = S.nov?.items?.find(x => x.id === id), i = S.ideas.find(x => x.id === id), m = S.mios.get(id); return (a || n || i || m) && { ...m, ...i, ...n, ...a, ...(n?.d ? { d: n.d } : {}), ...(n?.temp ? { temp: n.temp } : {}), ...(m?.dn ? { pl: m.dn } : {}), estado: m?.estado, nota: m?.nota, at: m?.at, hoyno: m?.hoyno }; };
 function todos() { const s = new Set([...S.cat.keys(), ...(S.nov?.items || []).map(x => x.id), ...S.mios.keys()]); return [...s].map(info); }
 const haceDias = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function funde(nuevos) {        // suma lo nuevo a lo que había; caduca a los 60 días (misma regla que la tarea nocturna)
@@ -157,15 +157,22 @@ function cartel(x) {
   const r = hash(x.id), p = PAL[r % PAL.length], noche = x.m === 'planeta', L = x.t.length;
   return `<div class="cartel" aria-hidden="true"><svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMax slice"><path d="M0 0H200V300H0z" fill="${p[0]}"/>${(DIB[x.m] || DIB.foco)(p[0], p[1], p[2], r >> 4)}</svg><b class="${L > 30 ? 'xl' : L > 17 ? 'l' : ''}" style="color:${noche ? '#fff' : p[2]}">${esc(x.t)}</b></div>`;
 }
-const datos = x => [x.k === 'p' ? 'Película' : 'Serie', x.y, x.min && (x.k === 'p' ? x.min + ' min' : 'episodios de ' + x.min + ' min'), !deAlquiler(x) && PLS[x.pl]].filter(Boolean).map(esc).join(' · ') + (deAlquiler(x) && !['vista', 'dejada'].includes(x.estado) ? ` <span class="alq"><b>${x.alq.eur ? 'Alquiler desde ' + euros(x.alq.eur) : 'En alquiler'}</b> ${tiendas(x)}</span>` : '');
-const tiendas = x => x.alq.en.map(p => TIENDAS[p]).join(', ');
+const datos = x => [x.k === 'p' ? 'Película' : 'Serie', x.y, x.min && (x.k === 'p' ? x.min + ' min' : 'episodios de ' + x.min + ' min'), yaPaso(x) && !deAlquiler(x) && PLS[x.pl]].filter(Boolean).map(esc).join(' · ') + (yaPaso(x) ? '' : donde(x));
+const yaPaso = x => ['vista', 'dejada'].includes(x.estado);
+// Dónde se ve, siempre a la vista y sin mandar a nadie a buscarlo fuera
+function donde(x) {
+  if (deAlquiler(x)) return ` <span class="don alq"><b>${x.alq.eur ? 'Alquiler desde ' + euros(x.alq.eur) : 'En alquiler'}</b> en ${tiendas(x)}</span>`;
+  return PLS[x.pl] ? ` <span class="don"><b>${x.d > hoy() && !x.temp ? 'Llega a' : 'En'} ${PLS[x.pl]}</b></span>` : '';
+}
+const tiendas = x => lista(x.alq.en.map(p => TIENDAS[p]));
+const preguntaDonde = x => donde(x) || !activas().length ? '' : `<div class="op ddv" role="group" aria-label="¿Dónde la ves?" data-id="${esc(x.id)}"><span>¿Dónde la ves?</span>${activas().map(p => `<button data-a="donde" data-p="${p}">${PLS[p]}</button>`).join('')}</div>`;
 const urlFa = x => { const f = S.fa.get(x.id)?.f; return /^\d+$/.test(f || '') ? `https://www.filmaffinity.com/es/film${f}.html` : 'https://www.filmaffinity.com/es/search.php?stext=' + encodeURIComponent(x.t); };
 const num = n => n.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 function notas(x) {             // nota de FilmAffinity y, si la hay, la propia
   const f = S.fa.get(x.id), n = +f?.n || +x.fa || 0;
   return `<p class="nts">${n ? `<a href="${urlFa(x)}" target="_blank" rel="noopener"${f?.v ? ` title="${(+f.v).toLocaleString('es-ES')} votos"` : ''}><b>${num(n)}</b> FilmAffinity</a>` : `<span class="no">FilmAffinity: ${f ? 'sin nota' : 'sin nota guardada'}</span>`}${x.nota ? `<span class="tu"><b>${x.nota}</b> Tu nota</span>` : ''}</p>`;
 }
-const enlaces = x => `<p class="enl"><a href="https://www.justwatch.com/es/buscar?q=${encodeURIComponent(x.t)}" target="_blank" rel="noopener">Dónde verla</a>${+S.fa.get(x.id)?.n ? '' : `<a href="${urlFa(x)}" target="_blank" rel="noopener">FilmAffinity</a>`}</p>`;
+const enlaces = x => +S.fa.get(x.id)?.n ? '' : `<p class="enl"><a href="${urlFa(x)}" target="_blank" rel="noopener">FilmAffinity</a></p>`;
 let tPen; function pendientes() {   // deja apuntado qué títulos necesitan nota de FilmAffinity; la tarea nocturna la busca
   clearTimeout(tPen); tPen = setTimeout(() => {
     if (!db || !S.confirmado || !S.faListo) return;
@@ -187,7 +194,7 @@ function pintaHoy() {
   $('#elsub').textContent = vs.length ? lista(vs.slice(0, 2).map(x => x.t).concat(vs.length > 2 ? [`${vs.length - 2} más`] : [])) : 'Aún no tienes nada apuntado';
   $('#hero').classList.toggle('mini', !!S.modo); { const h = new Date().getHours(); $('#saludo').textContent = h < 6 || h >= 21 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes'; }
   $('#seguir').hidden = S.modo !== 'seguir'; $('#nuevo').hidden = S.modo !== 'nuevo';
-  $('#seglista').innerHTML = vs.map(x => `<article class="item">${cartel(x)}<div><h3>${esc(x.t)}</h3><p class="datos">${datos(x)}</p>${notas(x)}${x.visto ? `<p class="por">${esc(cuando(x))}</p>` : ''}${x.s ? `<p>${esc(x.s)}</p>` : ''}${enlaces(x)}<div class="op" data-id="${esc(x.id)}"><button class="pri" data-a="ver">Ver esta hoy</button><button data-a="acabada">Ya la he terminado</button><button data-a="dejar">La dejo</button></div></div></article>`).join('');
+  $('#seglista').innerHTML = vs.map(x => `<article class="item">${cartel(x)}<div><h3>${esc(x.t)}</h3><p class="datos">${datos(x)}</p>${preguntaDonde(x)}${notas(x)}${x.visto ? `<p class="por">${esc(cuando(x))}</p>` : ''}${x.s ? `<p>${esc(x.s)}</p>` : ''}${enlaces(x)}<div class="op" data-id="${esc(x.id)}"><button class="pri" data-a="ver">Ver esta hoy</button><button data-a="acabada">Ya la he terminado</button><button data-a="dejar">La dejo</button></div></div></article>`).join('');
   $('#segvacio').hidden = !!vs.length;
   for (const i of [0, 1, 2]) if (!S.picks[i]) S.picks[i] = eligeSlot(i);
   $('#picks').innerHTML = S.picks.map((id, i) => {
@@ -206,7 +213,7 @@ function pintaNov() {
   const cu = x => llega(x) || (deAlquiler(x) && x.v) || '', t = todos().filter(x => alAlcance(x) && esNueva(x) && x.estado !== 'nunca').sort((a, b) => cu(b).localeCompare(cu(a)));
   const hay = t.some(deAlquiler) && t.some(incluida); if (!hay) S.novf = ''; const l = S.novf ? t.filter(S.novf === 'alq' ? deAlquiler : incluida) : t;
   $('#novver').hidden = !hay; $('#novver').innerHTML = [['', 'Todas'], ['inc', 'En mis plataformas'], ['alq', 'En alquiler']].map(([k, n]) => `<button data-nv="${k}" aria-pressed="${(S.novf || '') === k}">${n}</button>`).join('');
-  const linea = x => { const d = llega(x), p = [x.temp, d && (d > hoy() ? 'llega el ' : 'desde el ') + fecha(d)].filter(Boolean).join(', '), ya = incluida(x) && d > hoy() && x.alq && plats().alquiler ? `. Ya se alquila${x.alq.eur ? ' desde ' + euros(x.alq.eur) : ''}` : ''; return p ? `<p class="por">${esc(p[0].toUpperCase() + p.slice(1) + ya)}</p>` : ''; };
+  const linea = x => { const d = llega(x), p = [x.temp, d && (d > hoy() ? 'llega el ' : 'desde el ') + fecha(d)].filter(Boolean).join(', '), ya = incluida(x) && d > hoy() && x.alq && plats().alquiler ? `. Ya se alquila${x.alq.eur ? ' desde ' + euros(x.alq.eur) : ''} en ${tiendas(x)}` : ''; return p ? `<p class="por">${esc(p[0].toUpperCase() + p.slice(1) + ya)}</p>` : ''; };
   $('#novlista').innerHTML = l.map(x => ficha(x, linea(x))).join('') || '<p>No hay novedades apuntadas en tus plataformas.</p>';
   $('#novfecha').textContent = S.nov?.at ? 'Última actualización: ' + fecha(S.nov.at) + '.' + (S.nov.at < haceDias(3) ? ' Llevan días sin renovarse: comprueba la conexión.' : ' Se renuevan solas cada noche.') : 'Selección inicial del 23 de diciembre, sacada de guías de estrenos. Las fechas pueden bailar.';
   $('#novfuentes').innerHTML = (S.nov?.fuentes || []).length ? 'Fuentes: ' + S.nov.fuentes.filter(u => /^https:\/\//.test(u)).map(u => { let h = u; try { h = new URL(u).hostname.replace('www.', ''); } catch { } return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a>`; }).join(', ') : '';
@@ -362,7 +369,7 @@ $('#pedir').onsubmit = async e => {
     pintaIdeas(); if (!S.ideas.length) out.textContent = 'No ha salido nada nuevo que esté en tus plataformas. Prueba a pedirlo de otra forma.';
   } catch (x) { out.textContent = fallo(x); } finally { b.disabled = false; }
 };
-function pintaIdeas() { if (S.ideas.length) $('#ideas').innerHTML = `<div class="lista">${S.ideas.map(x => ficha({ ...info(x.id) }, `<p class="por">${esc(x.por)}</p>${x.url ? `<p class="enl"><a href="${esc(x.url)}" target="_blank" rel="noopener">Dónde lo he comprobado</a></p>` : ''}`)).join('')}</div>`; }
+function pintaIdeas() { if (S.ideas.length) $('#ideas').innerHTML = `<div class="lista">${S.ideas.map(x => ficha({ ...info(x.id) }, `<p class="por">${esc(x.por)}</p>`)).join('')}</div>`; }
 $('#novbus').onclick = async () => {
   const b = $('#novbus'), m = $('#novfecha'); if (!sample || !limites?.webSearch) return m.textContent = 'La búsqueda en la web no está disponible en esta vista. Ábrelo desde tu cuenta de claude.ai.';
   if (!activas().length) return m.textContent = 'Activa al menos una plataforma en Mi perfil.';
@@ -397,6 +404,7 @@ $('main').addEventListener('click', e => {
   if (d.a === 'cambiar') { const x = S.aj.eleccion; if (x?.nueva && info(x.id)?.estado === 'viendo') guarda(x.id, { estado: 'guardada' }, true); ajusta({ eleccion: null }); return pintaHoy(); }
   const id = b.closest('[data-id]')?.dataset.id, x = id && info(id); if (!x || !d.a) return;
   if (d.a === 'ver') { const nueva = x.estado !== 'viendo'; ajusta({ eleccion: { id, fecha: hoy(), nueva } }); if (x.k === 's' || x.estado === 'viendo') guarda(id, { estado: 'viendo' }, true); else guarda(id, { estado: 'guardada' }, true); pinta(); $('#esta').scrollIntoView({ block: 'center' }); }
+  if (d.a === 'donde') toast(`Apuntado: la ves en ${PLS[d.p]}.`, guarda(id, { dn: d.p }));
   if (d.a === 'hoyno') toast('Hoy no. Otro día puede volver a salir.', guarda(id, { hoyno: hoy() }));
   if (d.a === 'viendo') { const si = x.estado !== 'viendo'; toast(si ? 'Apuntada en lo que estás viendo.' : 'Quitada de lo que estás viendo.', guarda(id, { estado: si ? 'viendo' : '', hoyno: '' })); }
   if (d.a === 'acabada') puntuar({ ...x, estado: 'vista' });

@@ -12,11 +12,14 @@ const web = (v: unknown) => (/^https:\/\/[^\s"'<>]+$/.test(String(v ?? '')) ? tx
 const dia = (v: unknown) => (/^\d{4}-\d\d-\d\d$/.test(String(v ?? '')) ? String(v) : '');
 const cartel = (v: unknown) => (/^https:\/\/(static\.tvmaze\.com|upload\.wikimedia\.org)\/[^\s"'<>]+$/.test(String(v ?? '')) ? txt(v, 500) : '');
 
+const TIENDAS = ['prime', 'apple', 'rakuten', 'movistar', 'google', 'filmin'];   // dónde se alquila
+
 // Deja pasar solo los campos conocidos: aunque el envío trajera algo de más, aquí no se guarda
 function limpia(x: any) {
   if (!x || typeof x.t !== 'string' || !x.t.trim() || !['s', 'p'].includes(x.k) || !/^[a-z0-9][\w.-]{0,140}$/.test(x.id || '')) return null;
   const f = x.fa && typeof x.fa === 'object' ? { n: num(x.fa.n), v: num(x.fa.v), f: /^\d+$/.test(x.fa.f || '') ? x.fa.f : '', at: dia(x.fa.at) } : null, img = cartel(x.img);
-  return { id: x.id, t: txt(x.t, 140), k: x.k, y: num(x.y), pl: txt(x.pl, 12), min: num(x.min), g: (Array.isArray(x.g) ? x.g : []).slice(0, 5).map((g: unknown) => txt(g, 30)), s: txt(x.s, 260), d: dia(x.d), temp: txt(x.temp, 40), w: num(x.w) ?? 2, url: web(x.url), v: dia(x.v), ...(f ? { fa: f } : {}), ...(img ? { img } : {}) };
+  const en = (Array.isArray(x.alq?.en) ? x.alq.en : []).filter((p: unknown) => TIENDAS.includes(p as string)), eur = num(x.alq?.eur);
+  return { id: x.id, t: txt(x.t, 140), k: x.k, y: num(x.y), pl: txt(x.pl, 12), min: num(x.min), g: (Array.isArray(x.g) ? x.g : []).slice(0, 5).map((g: unknown) => txt(g, 30)), s: txt(x.s, 260), d: dia(x.d), temp: txt(x.temp, 40), w: num(x.w) ?? 2, url: web(x.url), v: dia(x.v), ...(en.length ? { alq: { en, eur: eur && eur > 0 && eur < 100 ? eur : null } } : {}), ...(f ? { fa: f } : {}), ...(img ? { img } : {}) };
 }
 
 export default async (req: Request) => {
@@ -32,7 +35,7 @@ export default async (req: Request) => {
   let d: any; try { d = JSON.parse(cuerpo); } catch { return di(400, { error: 'no es JSON' }); }
   const en = Date.parse(d?.en);
   if (!(Math.abs(Date.now() - en) < 15 * 60_000)) return di(400, { error: 'envío caducado' });
-  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 80).map(limpia).filter(Boolean);
+  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 100).map(limpia).filter(Boolean);
   if (!items.length || !dia(d.at)) return di(400, { error: 'sin novedades' });
   const antes = await caja.get('ultima', { type: 'json' }) as any;
   if (antes && (Date.parse(antes.en) >= en || antes.at > d.at)) return di(409, { error: 'ya hay un envío más reciente', at: antes.at });

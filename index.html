@@ -82,6 +82,7 @@
         <p>Cada noche te propongo tres películas o series que puedas ver en ellas. Lo que apuntes se queda en este dispositivo.</p>
         <div id="priplats" class="chips" role="group" aria-label="Tus plataformas"></div>
         <p id="pripocos" class="nota"></p>
+        <label id="prialq"><input type="checkbox"> <span>Proponme también películas en alquiler. Se pagan aparte.</span></label>
         <div class="fila"><button id="priok" class="pri" disabled>Empezar</button><button class="sec instala" hidden>Instalar la app</button></div>
         <p class="nota pricopia">¿Ya la usas en otro dispositivo o tienes un archivo con tus datos? <button id="pricarga">Cargar archivo</button></p>
         <p id="primsg" role="status"></p>
@@ -113,8 +114,9 @@
   </section>
 
   <section id="v-novedades" hidden>
-    <div class="cab"><div><h2>Novedades en tus plataformas</h2><p id="novfecha" class="nota"></p></div><button id="novbus" class="sec">Buscar ahora</button></div>
+    <div class="cab"><div><h2>Novedades</h2><p id="novfecha" class="nota"></p></div><button id="novbus" class="sec">Buscar ahora</button></div>
     <p id="novmsg" role="status"></p>
+    <div id="novver" class="chips" role="group" aria-label="Qué novedades ver" hidden></div>
     <div id="novlista" class="lista"></div>
     <p id="novfuentes" class="nota"></p>
   </section>
@@ -162,7 +164,8 @@
     </div>
     <h2>Cómo elige</h2>
     <p class="ancho">Primero descarta lo que has visto, lo vetado, lo que no está en tus plataformas y lo que no te da tiempo a ver. Lo que queda se ordena por tus notas: un 10 en una serie de espías empuja a los espías, y un 3 los frena. Un «Hoy no» solo cuenta hoy; un «Nunca» es para siempre, aunque puedes deshacerlo en Mis títulos.</p>
-    <p class="nota ancho">La plataforma de los títulos del catálogo inicial es orientativa. Cada ficha enlaza a JustWatch para comprobar dónde está hoy.</p>
+    <p class="ancho">Lo que se alquila se paga aparte de tus suscripciones. Lleva siempre su etiqueta con el precio y ocupa, como mucho, una de las tres propuestas. Si no te interesa, apágalo en Mis plataformas.</p>
+    <p class="nota ancho">La plataforma de los títulos del catálogo inicial es orientativa. Cada ficha enlaza a JustWatch para comprobar dónde está hoy y cuánto cuesta alquilarla.</p>
     <p class="nota ancho">Carteles de <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> y <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>. Notas medias de <a href="https://www.filmaffinity.com/es/" target="_blank" rel="noopener">FilmAffinity</a>. Esta app es personal y no tiene relación con ellas ni con las plataformas.</p>
   </section>
 </main>

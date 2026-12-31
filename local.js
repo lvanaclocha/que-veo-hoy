@@ -100,7 +100,7 @@
 
   /* Pedir ideas: compone la petición y la manda con la hoja de compartir al asistente que use cada cual */
   window.pideIdeas = async (q, out) => {
-    const t = `Recomiéndame 3 películas o series para hoy. Me apetece: «${q}».\nVivo en España. Solo valen títulos incluidos en la suscripción de: ${activas().map(p => PLS[p]).join(', ')}. Compruébalo en la web y dime en qué plataforma está cada una y su nota en FilmAffinity.\n\nEsto es lo que mi app sabe de mi gusto:\n${gustos()}\n\nNo me propongas nada de esto, porque ya lo he visto o lo he descartado: ${yaNo().slice(0, 300).join('; ') || '(nada todavía)'}.`;
+    const t = `Recomiéndame 3 películas o series para hoy. Me apetece: «${q}».\nVivo en España. Solo valen títulos incluidos en la suscripción de: ${activas().map(p => PLS[p]).join(', ')}.${plats().alquiler ? ' Como mucho una puede ser de alquiler, y entonces dime cuánto cuesta.' : ''} Compruébalo en la web y dime en qué plataforma está cada una y su nota en FilmAffinity.\n\nEsto es lo que mi app sabe de mi gusto:\n${gustos()}\n\nNo me propongas nada de esto, porque ya lo he visto o lo he descartado: ${yaNo().slice(0, 300).join('; ') || '(nada todavía)'}.`;
     if (navigator.share) { try { await navigator.share({ text: t }); return out.textContent = 'Si alguna te convence, apúntala en Mis títulos.'; } catch (e) { if (e.name === 'AbortError') return out.textContent = ''; } }
     try { await navigator.clipboard.writeText(t); out.textContent = 'Petición copiada. Pégala en tu asistente.'; } catch { out.innerHTML = '<textarea rows="8" readonly aria-label="Petición para tu asistente"></textarea>'; out.firstChild.value = t; out.firstChild.select(); }
   };
@@ -110,7 +110,7 @@
   const pintaBienvenida = () => { $('#priplats').innerHTML = Object.entries(PLS).filter(([k]) => !['filmin', 'sky'].includes(k)).map(([k, n]) => `<button data-bp="${k}" aria-pressed="${eleg.has(k)}">${n}</button>`).join(''); $('#priok').disabled = !eleg.size; const f = [...eleg].filter(k => cuantosDe(k) < 20).map(k => PLS[k]); $('#pripocos').textContent = f.length ? `De ${lista(f)} hay pocos títulos por ahora. Cada noche llegan más.` : ''; };
   DATOS.cuantos().then(n => { if (n) return empezada(); document.body.classList.add('sin-datos'); pintaBienvenida(); pri.hidden = false; }).catch(() => { });
   $('#priplats').onclick = e => { const k = e.target.closest('[data-bp]')?.dataset.bp; if (!k) return; eleg.has(k) ? eleg.delete(k) : eleg.add(k); pintaBienvenida(); $(`[data-bp="${k}"]`).focus(); };
-  $('#priok').onclick = () => { empezada(); ajusta({ empezado: hoy(), plats: Object.fromEntries(Object.keys(PLS).map(k => [k, eleg.has(k)])) }); S.picks = [null, null, null]; pinta(); $('#pri1').hidden = true; $('#pri2').hidden = false; $('#pri2 h2').focus(); };
+  $('#priok').onclick = () => { empezada(); ajusta({ empezado: hoy(), plats: { ...Object.fromEntries(Object.keys(PLS).map(k => [k, eleg.has(k)])), alquiler: $('#prialq input').checked } }); S.picks = [null, null, null]; pinta(); $('#pri1').hidden = true; $('#pri2').hidden = false; $('#pri2 h2').focus(); };
   const finBienvenida = () => { document.body.classList.remove('sin-datos'); pri.hidden = true; scrollTo(0, 0); };
   $('#prironda').onclick = () => { finBienvenida(); $('#ci').hidden = true; ronda(); };
   $('#priluego').onclick = finBienvenida;

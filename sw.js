@@ -1,5 +1,5 @@
 /* Guarda la app entera en el dispositivo para que abra sin conexión */
-const CASCO = 'casco-297ba212bb', LISTA = ["./", "estilo.css", "datos.js", "app.js", "local.js", "catalogo.json", "base.json", "manifest.webmanifest", "f/nunito.woff2", "f/quicksand.woff2", "i/180.png", "i/192.png", "i/512.png"], RAIZ = new URL('./', location.href).pathname;
+const CASCO = 'casco-ae04f73494', LISTA = ["./", "estilo.css", "datos.js", "app.js", "local.js", "catalogo.json", "base.json", "manifest.webmanifest", "f/nunito.woff2", "f/quicksand.woff2", "i/180.png", "i/192.png", "i/512.png"], RAIZ = new URL('./', location.href).pathname;
 self.addEventListener('install', e => e.waitUntil(caches.open(CASCO).then(c => c.addAll(LISTA.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('casco-') && n !== CASCO).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

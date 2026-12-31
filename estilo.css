@@ -154,11 +154,12 @@ input[type=file]{padding:10px 14px;margin:12px 0}
  #hero,#hero.mini{--sh:250px;padding-top:var(--sh);background:linear-gradient(var(--wall) 0 calc(var(--sh)*.8),var(--floor) 0 var(--sh),var(--bg) 0);margin-bottom:24px}
  #hero svg{top:0;bottom:auto;right:50%;transform:translateX(50%)}
  #hero .txt{width:100%;padding-block:22px 0}
- #elige{grid-template-columns:1fr 1fr}#elige button{padding:15px 18px;align-content:start}
+ #elige{grid-template-columns:repeat(3,minmax(0,1fr))}#elige button{padding:15px 18px;align-content:start}
  #hero.mini{padding-top:0;min-height:0;background:none}#hero.mini svg,#hero.mini #saludo{display:none}
  .lista{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px){
+ #elige{grid-template-columns:minmax(0,1fr);gap:9px}#elige button{padding:12px 18px}
  header .in{padding-block:14px 10px}
  nav{width:100%;justify-content:space-between}nav a{padding:10px 10px;font-size:15px}
  #picks{grid-template-columns:minmax(0,1fr);gap:20px}

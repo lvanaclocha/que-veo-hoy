@@ -7,7 +7,7 @@ const TAGS = { 'drama': 'Drama', 'comedia': 'Comedia', 'thriller': 'Thriller', '
 const ANIMOS = [['', 'Me da igual', []], ['desconectar', 'Desconectar', ['ligero', 'comedia']], ['engancharme', 'Engancharme', ['trepidante', 'thriller', 'misterio']], ['pensar', 'Pensar', ['inteligente', 'politica', 'lento', 'historico']], ['emocionarme', 'Emocionarme', ['emotivo', 'romance', 'drama']], ['miedo', 'Pasarlo mal', ['terror', 'oscuro']]];
 const TIEMPOS = [[35, 'Media hora'], [70, 'Una hora'], [999, 'Sin prisa']];
 const TIPOS = [['', 'Lo que sea'], ['s', 'Serie'], ['p', 'Peli']];
-const EST = { viendo: 'Viendo', guardada: 'Guardadas', vista: 'Vistas', dejada: 'A medias', nunca: 'Nunca' };
+const EST = { viendo: 'Viendo', guardada: 'Pendientes', vista: 'Vistas', dejada: 'A medias', nunca: 'Nunca' };
 const MOTIVO = { 'espias': 'espia', 'ciencia ficcion': 'planeta', 'terror': 'puerta', 'fantasia': 'montana', 'romance': 'pareja', 'deporte': 'balon', 'belico': 'avion', 'politica': 'politica', 'policiaco': 'ciudad', 'crimen': 'ciudad', 'accion': 'carretera', 'comedia': 'foco', 'historico': 'politica', 'misterio': 'puerta', 'familia': 'casa' };
 
 /* ---------- Utilidades ---------- */
@@ -39,7 +39,7 @@ function casar(x) {             // si ya lo conocemos con otro nombre de ficha, 
   const n = norm(x.t); for (const o of [...S.cat.values(), ...S.mios.values()]) if (norm(o.t) === n && o.k === x.k) return { ...x, id: o.id };
   return x;
 }
-const info = id => { const a = S.cat.get(id), n = S.nov?.items?.find(x => x.id === id), i = S.ideas.find(x => x.id === id), m = S.mios.get(id); return (a || n || i || m) && { ...m, ...i, ...n, ...a, ...(n?.d ? { d: n.d } : {}), ...(n?.temp ? { temp: n.temp } : {}), ...(m?.dn ? { pl: m.dn } : {}), estado: m?.estado, nota: m?.nota, at: m?.at, hoyno: m?.hoyno }; };
+const info = id => { const a = S.cat.get(id), n = S.nov?.items?.find(x => x.id === id), i = S.ideas.find(x => x.id === id), m = S.mios.get(id); return (a || n || i || m) && { ...m, ...i, ...n, ...a, ...(n?.d ? { d: n.d } : {}), ...(n?.temp ? { temp: n.temp } : {}), ...(!n && m?.dl > hoy() ? { d: m.dl, ...(m.tl ? { temp: m.tl } : {}) } : {}), ...(m?.dn ? { pl: m.dn } : {}), estado: m?.estado, nota: m?.nota, at: m?.at, hoyno: m?.hoyno }; };
 function todos() { const s = new Set([...S.cat.keys(), ...(S.nov?.items || []).map(x => x.id), ...S.mios.keys()]); return [...s].map(info); }
 const haceDias = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function funde(nuevos) {        // suma lo nuevo a lo que había; caduca a los 60 días (misma regla que la tarea nocturna)
@@ -63,7 +63,7 @@ function escribe(id, doc) {     // doc null = borrar; lo pendiente manda sobre l
 function encola(ruta, fn) { return colas[ruta] = (colas[ruta] || Promise.resolve()).then(() => listo).then(() => turno(fn)).catch(e => { console.warn(e); aviso(e.code === 'quota_exceeded' ? 'No queda espacio para guardar más.' : 'No se ha podido guardar el último cambio. Vuelve a intentarlo.'); }); }
 function guarda(id, cambio, silencioso) {
   const b = info(id) || {}, prev = S.mios.get(id);
-  const doc = { t: b.t, y: b.y ?? null, k: b.k, pl: b.pl || '', min: b.min ?? null, g: b.g || [], m: b.m || 'foco', s: b.s || '', ...(b.alq ? { alq: b.alq } : {}), estado: '', nota: null, hoyno: '', ...(prev || {}), at: new Date().toISOString(), ...cambio };
+  const doc = { t: b.t, y: b.y ?? null, k: b.k, pl: b.pl || '', min: b.min ?? null, g: b.g || [], m: b.m || 'foco', s: b.s || '', ...(b.alq ? { alq: b.alq } : {}), estado: '', nota: null, hoyno: '', ...(prev || {}), ...(cambio.estado === 'guardada' && b.d > hoy() ? { dl: b.d, tl: b.temp || '' } : {}), at: new Date().toISOString(), ...cambio };   // dl y tl: estreno de un pendiente, por si sale de las novedades antes de llegar
   delete doc.id; S.mios.set(id, { ...doc, id });
   escribe(id, doc);
   if (!silencioso) pinta();
@@ -108,7 +108,7 @@ function eligeSlot(i) {
   const yaPago = [...usados].some(id => deAlquiler(info(id)));           // de las tres, como mucho una de alquiler
   const base = todos().filter(x => sirve(x) && !usados.has(x.id) && x.id !== S.aj.eleccion?.id && !(yaPago && deAlquiler(x)));
   const an = ANIMOS.find(a => a[0] === S.f.animo)[2];
-  let l = base.filter(x => !['vista', 'dejada', 'nunca', 'viendo'].includes(x.estado));
+  let l = base.filter(x => !x.estado);                                   // solo descubrimientos: lo pendiente tiene su propia lista
   const conAnimo = l.filter(x => x.g.some(t => an.includes(t))); if (an.length && conAnimo.length > 3) l = conAnimo;
   const orden = f => l.map(x => [f(x), x]).sort((a, b) => b[0] - a[0])[0]?.[1].id || null;
   if (i === 0) { const n = l.filter(esNueva); if (n.length) l = n; return orden(x => puntua(x, af)); }
@@ -120,13 +120,12 @@ function eligeSlot(i) {
 function porque(x, i) {
   if (x.estado === 'viendo') return 'La tienes empezada.';
   const mejor = notadas().filter(o => o.nota >= 7 && o.id !== x.id).map(o => [o.g.filter(g => x.g.includes(g)), o]).filter(a => a[0].length).sort((a, b) => b[0].length * b[1].nota - a[0].length * a[1].nota)[0];
-  const e = x.estado === 'guardada' ? 'La tenías guardada. ' : '';
-  if (mejor) return `${e}En la línea de ${mejor[1].t}, a la que diste un ${mejor[1].nota}: ${lista(mejor[0].slice(0, 3).map(tagMin))}.`;
+  if (mejor) return `En la línea de ${mejor[1].t}, a la que diste un ${mejor[1].nota}: ${lista(mejor[0].slice(0, 3).map(tagMin))}.`;
   const an = ANIMOS.find(a => a[0] === S.f.animo), c = x.g.filter(g => an[2].includes(g));
-  if (c.length) return `${e}Encaja con «${an[1].toLowerCase()}»: ${lista(c.map(tagMin))}.`;
+  if (c.length) return `Encaja con «${an[1].toLowerCase()}»: ${lista(c.map(tagMin))}.`;
   const af = afinidad(), nuevo = x.g.filter(g => !af.n[g]);
-  if (i === 2 && nuevo.length && notadas().length) return `${e}Aún no sé qué te parece esto: ${lista(nuevo.slice(0, 2).map(tagMin))}.`;
-  return e + (notadas().length ? 'Es de lo más cercano a tus notas entre lo que te queda por ver.' : 'Para empezar a conocerte. Con unas cuantas notas afinaré más.');
+  if (i === 2 && nuevo.length && notadas().length) return `Aún no sé qué te parece esto: ${lista(nuevo.slice(0, 2).map(tagMin))}.`;
+  return notadas().length ? 'Es de lo más cercano a tus notas entre lo que te queda por ver.' : 'Para empezar a conocerte. Con unas cuantas notas afinaré más.';
 }
 
 /* ---------- Carteles ---------- */
@@ -188,12 +187,14 @@ const grupo = (n, t, o, v) => `<div role="group" aria-label="${t}"><b>${t}</b><d
 function pintaFiltros() { $('#filtros').innerHTML = grupo('min', 'Tengo', TIEMPOS, S.f.min) + grupo('k', 'Prefiero', TIPOS, S.f.k) + grupo('animo', 'Me apetece', ANIMOS, S.f.animo); }
 function pintaHoy() {
   if (!S.cat.size) return;
-  S.picks = S.picks.map(id => { const x = id && info(id); return x && sirve(x) && !['vista', 'dejada', 'nunca', 'viendo'].includes(x.estado) && id !== S.aj.eleccion?.id ? id : null; });
-  const vs = viendo();
+  S.picks = S.picks.map(id => { const x = id && info(id); return x && sirve(x) && !x.estado && id !== S.aj.eleccion?.id ? id : null; });
+  const vs = viendo(), ps = porVer();
   for (const b of document.querySelectorAll('#elige button')) b.setAttribute('aria-pressed', b.dataset.modo === S.modo);
   $('#elsub').textContent = vs.length ? lista(vs.slice(0, 2).map(x => x.t).concat(vs.length > 2 ? [`${vs.length - 2} más`] : [])) : 'Aún no tienes nada apuntado';
+  $('#pensub').textContent = ps.length ? `${ps.length} ${ps.length === 1 ? 'título guardado' : 'títulos guardados'} para luego` : 'Lo que guardes para luego estará aquí';
   $('#hero').classList.toggle('mini', !!S.modo); { const h = new Date().getHours(); $('#saludo').textContent = h < 6 || h >= 21 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes'; }
-  $('#seguir').hidden = S.modo !== 'seguir'; $('#nuevo').hidden = S.modo !== 'nuevo';
+  $('#seguir').hidden = S.modo !== 'seguir'; $('#nuevo').hidden = S.modo !== 'nuevo'; $('#porver').hidden = S.modo !== 'porver'; $('#filtros').hidden = !(S.modo === 'nuevo' || (S.modo === 'porver' && ps.length));
+  pintaPorVer(ps);
   $('#seglista').innerHTML = vs.map(x => `<article class="item">${cartel(x)}<div><h3>${esc(x.t)}</h3><p class="datos">${datos(x)}</p>${preguntaDonde(x)}${notas(x)}${x.visto ? `<p class="por">${esc(cuando(x))}</p>` : ''}${x.s ? `<p>${esc(x.s)}</p>` : ''}${enlaces(x)}<div class="op" data-id="${esc(x.id)}"><button class="pri" data-a="ver">Ver esta hoy</button><button data-a="acabada">Ya la he terminado</button><button data-a="dejar">La dejo</button></div></div></article>`).join('');
   $('#segvacio').hidden = !!vs.length;
   for (const i of [0, 1, 2]) if (!S.picks[i]) S.picks[i] = eligeSlot(i);
@@ -201,13 +202,28 @@ function pintaHoy() {
     const x = id && info(id), tipo = i === 0 ? (x && !esNueva(x) ? 'Otra buena opción' : 'Del momento') : ['', 'Apuesta segura', 'Descubrimiento'][i];
     if (!x) return `<article class="pick"><div class="tipo">${tipo}</div><div class="vacio"><p>No queda nada que encaje con esos filtros en tus plataformas.</p><button class="sec" data-a="sinfiltro">Quitar filtros</button></div></article>`;
     return `<article class="pick" data-id="${esc(id)}"><div class="tipo">${tipo}</div>${cartel(x)}<div class="cuerpo"><h3>${esc(x.t)}</h3><p class="datos">${datos(x)}</p>${notas(x)}<p>${esc(x.s)}</p><p class="por">${esc(porque(x, i))}</p>${enlaces(x)}</div>
-    <div class="btns"><button class="pri" data-a="ver">Ver esta</button><button class="sec" data-a="hoyno">Hoy no</button><button class="sec" data-a="vista">Ya la he visto</button><button class="sec" data-a="viendo">La estoy viendo</button><button class="sec" data-a="guardar">${x.estado === 'guardada' ? 'Quitar de guardadas' : 'Guardar'}</button><button class="sec ult" data-a="nunca">Nunca</button></div></article>`;
+    <div class="btns"><button class="pri" data-a="ver">Ver esta</button><button class="sec" data-a="hoyno">Hoy no</button><button class="sec" data-a="vista">Ya la he visto</button><button class="sec" data-a="viendo">La estoy viendo</button><button class="sec" data-a="guardar">Para luego</button><button class="sec ult" data-a="nunca">Nunca</button></div></article>`;
   }).join('');
   const e = S.aj.eleccion, ex = e && info(e.id); $('#esta').hidden = !(ex && e.fecha === hoy());
   if (ex) $('#esta').innerHTML = `<b>Hoy toca ${esc(ex.t)}</b>${deAlquiler(ex) ? ', en alquiler (' + tiendas(ex) + ')' : ex.pl ? ', en ' + PLS[ex.pl] : ''}. La próxima vez que abras esto te pregunto qué tal. <button data-a="cambiar" style="text-decoration:underline">Cambiar de idea</button>`;
   const n = notadas().length; $('#conf').textContent = n < 10 ? `Aún te conozco poco: llevo ${n} ${n === 1 ? 'nota' : 'notas'} tuyas. A partir de unas diez, las propuestas empiezan a ser realmente tuyas.` : `Basado en ${n} notas tuyas.`;
 }
-const acciones = x => `<div class="op" data-id="${esc(x.id)}"><button data-a="guardar" class="${x.estado === 'guardada' ? 'on' : ''}">${x.estado === 'guardada' ? 'Guardada' : 'Guardar'}</button><button data-a="viendo" class="${x.estado === 'viendo' ? 'on' : ''}">${x.estado === 'viendo' ? 'Viendo' : 'La estoy viendo'}</button><button data-a="vista">${x.nota ? 'Cambiar mi nota' : 'Ya la he visto'}</button><button data-a="nunca" class="${x.estado === 'nunca' ? 'on' : ''}">Nunca</button></div>`;
+const porVer = () => todos().filter(x => x.estado === 'guardada' && !(x.id === S.aj.eleccion?.id && S.aj.eleccion.fecha === hoy()));
+const sinLlegar = x => llega(x) > hoy() && !x.temp;
+function porQueNo(x) {          // por qué un pendiente no encaja ahora mismo; '' si encaja
+  if (sinLlegar(x)) return `Aún no ha llegado: estará el ${fecha(llega(x))}.`;
+  if (!alAlcance(x)) return x.pl ? `No tienes ${PLS[x.pl]} activada.` : x.alq ? 'Solo está en alquiler, y lo tienes apagado.' : 'No sé en qué plataforma está.';
+  if (x.hoyno === hoy()) return 'Hoy has dicho que no.';
+  return sirve(x) ? '' : 'No encaja con esos filtros.';
+}
+function pintaPorVer(ps) {
+  const af = afinidad(), l = ps.map(x => ({ x, no: porQueNo(x), p: puntua(x, af) })).sort((a, b) => b.p - a.p), si = l.filter(o => !o.no), resto = l.filter(o => o.no).sort((a, b) => (sinLlegar(a.x) ? llega(a.x) : '').localeCompare(sinLlegar(b.x) ? llega(b.x) : ''));
+  const carta = ({ x, no }) => { const d = llega(x); return `<article class="item">${cartel(x)}<div><h3>${esc(x.t)}</h3><p class="datos">${datos(x)}</p>${preguntaDonde(x)}${notas(x)}<p class="por">${esc(no || (x.temp && d > hoy() ? `${x.temp}: llega el ${fecha(d)}.` : porque(x, 1)))}</p>${x.s ? `<p>${esc(x.s)}</p>` : ''}${enlaces(x)}<div class="op" data-id="${esc(x.id)}">${sinLlegar(x) ? '' : '<button class="pri" data-a="ver">Ver esta</button>'}${no ? '' : '<button data-a="hoyno">Hoy no</button>'}<button data-a="vista">Ya la he visto</button><button data-a="guardar">Quitar</button></div></div></article>`; };
+  $('#pvlista').innerHTML = !ps.length ? '' : si.length ? `<h2>Para hoy</h2><p class="nota">Primero, lo que mejor encaja contigo y con lo que has elegido arriba.</p><div class="lista">${si.map(carta).join('')}</div>` : '<p>Ninguno de tus pendientes encaja ahora mismo.</p>';
+  $('#pvresto').innerHTML = resto.length ? `<h2>Para otro momento</h2><div class="lista">${resto.map(carta).join('')}</div>` : '';
+  $('#pvvacio').hidden = !!ps.length;
+}
+const acciones = x => `<div class="op" data-id="${esc(x.id)}"><button data-a="guardar" class="${x.estado === 'guardada' ? 'on' : ''}">${x.estado === 'guardada' ? 'En Pendientes' : 'Para luego'}</button><button data-a="viendo" class="${x.estado === 'viendo' ? 'on' : ''}">${x.estado === 'viendo' ? 'Viendo' : 'La estoy viendo'}</button><button data-a="vista">${x.nota ? 'Cambiar mi nota' : 'Ya la he visto'}</button><button data-a="nunca" class="${x.estado === 'nunca' ? 'on' : ''}">Nunca</button></div>`;
 const ficha = (x, extra = '') => `<article class="item">${cartel(x)}<div><h3>${esc(x.t)}</h3><p class="datos">${datos(x)}</p>${notas(x)}${extra}<p>${esc(x.s)}</p>${enlaces(x)}${acciones(x)}</div></article>`;
 function pintaNov() {
   const cu = x => llega(x) || (deAlquiler(x) && x.v) || '', t = todos().filter(x => alAlcance(x) && esNueva(x) && x.estado !== 'nunca').sort((a, b) => cu(b).localeCompare(cu(a)));
@@ -223,7 +239,7 @@ function pintaMios() {
   $('#segs').innerHTML = Object.entries(EST).map(([k, n]) => `<button data-seg="${k}" aria-pressed="${S.seg === k}">${n} ${c[k] || 0}</button>`).join('');
   const sn = sinNota().length; $('#puntuar').hidden = !sn; $('#puntuar').textContent = sn === 1 ? 'Poner nota a la que falta' : `Poner nota a las ${sn} que faltan`;
   const q = norm($('#buscar').value), l = [...S.mios.keys()].map(info).filter(x => x.estado && (q ? norm(x.t).includes(q) : x.estado === S.seg)).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
-  $('#mislista').innerHTML = l.slice(0, 200).map(x => `<article class="item">${cartel(x)}<div><h3>${esc(x.t)}</h3><p class="datos">${datos(x)}</p>${notas(x)}<p>${x.nota || x.estado === 'vista' ? (x.nota ? '' : 'Sin nota tuya todavía') : esc(EST[x.estado].replace('Guardadas', 'Guardada'))}${x.visto ? (x.nota ? '' : '. ') + esc(cuando(x)) : ''}</p><div class="op" data-id="${esc(x.id)}"><button data-a="vista">${x.nota ? 'Cambiar' : 'Puntuar'}</button>${x.estado === 'viendo' ? '' : '<button data-a="viendo">La estoy viendo</button>'}<button data-a="borrar">Quitar</button></div></div></article>`).join('') || `<p>${q ? 'Nada con ese nombre.' : { viendo: 'Pulsa «La estoy viendo» en cualquier título, o elige una serie en Hoy, y la verás aquí.', guardada: 'Guarda lo que te llame la atención y lo tendrás aquí.', vista: 'Aún no has apuntado nada. Empieza por la ronda rápida, en Mi perfil.', dejada: 'Aquí van las que dejaste sin terminar.', nunca: 'Aquí van las que has vetado.' }[S.seg]}</p>`;
+  $('#mislista').innerHTML = l.slice(0, 200).map(x => `<article class="item">${cartel(x)}<div><h3>${esc(x.t)}</h3><p class="datos">${datos(x)}</p>${notas(x)}<p>${x.nota || x.estado === 'vista' ? (x.nota ? '' : 'Sin nota tuya todavía') : esc(x.estado === 'guardada' ? 'Pendiente' + (sinLlegar(x) ? `. Llega el ${fecha(llega(x))}` : '') : EST[x.estado])}${x.visto ? (x.nota ? '' : '. ') + esc(cuando(x)) : ''}</p><div class="op" data-id="${esc(x.id)}"><button data-a="vista">${x.nota ? 'Cambiar' : 'Puntuar'}</button>${x.estado === 'viendo' ? '' : '<button data-a="viendo">La estoy viendo</button>'}<button data-a="borrar">Quitar</button></div></div></article>`).join('') || `<p>${q ? 'Nada con ese nombre.' : { viendo: 'Pulsa «La estoy viendo» en cualquier título, o elige una serie en Hoy, y la verás aquí.', guardada: 'Pulsa «Para luego» en cualquier propuesta o novedad y la tendrás aquí.', vista: 'Aún no has apuntado nada. Empieza por la ronda rápida, en Mi perfil.', dejada: 'Aquí van las que dejaste sin terminar.', nunca: 'Aquí van las que has vetado.' }[S.seg]}</p>`;
 }
 const cuantosDe = p => todos().filter(x => x.pl === p).length;
 function pintaPerfil() {
@@ -293,7 +309,7 @@ function pregunta(forzar) {
   const caja = $('#ci'), e = S.aj.eleccion, ex = e && e.fecha < hoy() && info(e.id);
   const fin = html => { caja.onclick = null; caja.innerHTML = `<div class="cap"><h2>${html}</h2><div class="acc"><button class="pri" data-mas>Anotar otra</button>${notadas().length < 10 ? '<button class="sec" data-ronda>Hacer la ronda rápida</button>' : ''}<button class="sec" data-cierra>Listo</button></div></div>`; caja.onclick = v => { const b = v.target.closest('button'); if (!b) return; if ('mas' in b.dataset) libre(); else if ('ronda' in b.dataset) { caja.hidden = true; ronda(); } else caja.hidden = true; }; };
   const libre = () => captura(caja, { titulo: '¿Qué es lo último que has visto?', saltar: 'Ahora no', borrador: S.borrador, cambia: v => S.borrador = v, listo: r => { S.borrador = ''; ajusta({ ultima: hoy() }); if (!r) return caja.hidden = true; anota(r); fin(`Anotado: ${esc(r.x.t)}${r.nota ? ', un ' + r.nota : ''}`); } });
-  if (ex) { caja.hidden = false; captura(caja, { titulo: `¿Qué tal ${ex.t}?`, x: ex, estado: ex.k === 's' ? 'viendo' : 'vista', nota: ex.nota, noVi: true, saltar: 'Ahora no', listo: r => { ajusta({ ultima: hoy(), ...(r ? { eleccion: null } : {}) }); if (!r) return caja.hidden = true; if (r.no) { if (ex.k === 's' && ex.estado === 'viendo' && e.nueva) guarda(ex.id, { estado: 'guardada' }); else pinta(); return fin('Vale, sigue en la recámara'); } anota(r); fin(`Anotado: ${esc(ex.t)}${r.nota ? ', un ' + r.nota : ''}`); } }); }
+  if (ex) { caja.hidden = false; captura(caja, { titulo: `¿Qué tal ${ex.t}?`, x: ex, estado: ex.k === 's' ? 'viendo' : 'vista', nota: ex.nota, noVi: true, saltar: 'Ahora no', listo: r => { ajusta({ ultima: hoy(), ...(r ? { eleccion: null } : {}) }); if (!r) return caja.hidden = true; if (r.no) { if (ex.k === 's' && ex.estado === 'viendo' && e.nueva) guarda(ex.id, { estado: 'guardada' }); else pinta(); return fin(e.nueva ? 'Vale, la tienes en Pendientes' : 'Vale, la dejo donde estaba'); } anota(r); fin(`Anotado: ${esc(ex.t)}${r.nota ? ', un ' + r.nota : ''}`); } }); }
   else if (S.aj.ultima !== hoy()) { caja.hidden = false; libre(); }
 }
 
@@ -355,7 +371,7 @@ function gustos() {
   const af = afinidad(), o = Object.keys(TAGS).sort((a, b) => af.r[b] - af.r[a]);
   return `Notas (1 a 10): ${notadas().sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 60).map(x => `${x.t}: ${x.nota}`).join('; ') || 'ninguna todavía'}.\nLe tira: ${o.filter(g => af.r[g] > .15).slice(0, 8).join(', ') || 'sin datos'}. Le echa para atrás: ${o.filter(g => af.r[g] < -.15).join(', ') || 'sin datos'}.\nDejó a medias: ${[...S.mios.values()].filter(x => x.estado === 'dejada').map(x => x.t).slice(0, 20).join('; ') || 'ninguna'}.${S.aj.retrato ? '\nCómo se describe: ' + S.aj.retrato : ''}`;
 }
-const yaNo = () => [...S.mios.values()].filter(x => ['vista', 'dejada', 'nunca', 'viendo'].includes(x.estado)).map(x => x.t);
+const yaNo = () => [...S.mios.values()].filter(x => x.estado).map(x => x.t);
 const pagando = () => plats().alquiler ? ` También puede haber alguna película que se alquile en España pagando aparte: en esas deja pl vacío y añade "alq":{"en":[tiendas, de: ${Object.keys(TIENDAS).join(', ')}],"eur":precio más bajo del alquiler en euros, o null}.` : '';
 const FORMA = () => `{"t":"título en España","k":"s" serie o "p" película,"y":año,"pl":"una de: ${activas().join('|')}","min":minutos de la película o de un episodio, o null,"g":[2 a 4 etiquetas de: ${Object.keys(TAGS).join(', ')}],"s":"sinopsis en español de menos de 110 caracteres, sin destripar","fa":nota media en FilmAffinity si aparece en los resultados de búsqueda, si no null,"url":"https de la página donde lo has comprobado"`;
 $('#pedir').onsubmit = async e => {
@@ -401,16 +417,16 @@ $('main').addEventListener('click', e => {
   if (d.pl) { ajusta({ plats: { ...plats(), [d.pl]: !plats()[d.pl] } }); S.picks = [null, null, null]; pinta(); return $(`[data-pl="${d.pl}"]`).focus(); }
   if (d.g) { const m = { ...(S.aj.manual || {}) }; m[d.g] = m[d.g] === +d.s ? 0 : +d.s; ajusta({ manual: m }); S.picks = [null, null, null]; pinta(); return $(`[data-g="${d.g}"][data-s="${d.s}"]`)?.focus(); }
   if (d.a === 'sinfiltro') { S.f = { animo: '', min: 999, k: '' }; S.picks = [null, null, null]; pintaFiltros(); return pintaHoy(); }
-  if (d.a === 'cambiar') { const x = S.aj.eleccion; if (x?.nueva && info(x.id)?.estado === 'viendo') guarda(x.id, { estado: 'guardada' }, true); ajusta({ eleccion: null }); return pintaHoy(); }
+  if (d.a === 'cambiar') { const x = S.aj.eleccion; if (x?.nueva && ['viendo', 'guardada'].includes(info(x.id)?.estado)) guarda(x.id, { estado: x.antes ?? 'guardada' }, true); ajusta({ eleccion: null }); return pintaHoy(); }
   const id = b.closest('[data-id]')?.dataset.id, x = id && info(id); if (!x || !d.a) return;
-  if (d.a === 'ver') { const nueva = x.estado !== 'viendo'; ajusta({ eleccion: { id, fecha: hoy(), nueva } }); if (x.k === 's' || x.estado === 'viendo') guarda(id, { estado: 'viendo' }, true); else guarda(id, { estado: 'guardada' }, true); pinta(); $('#esta').scrollIntoView({ block: 'center' }); }
+  if (d.a === 'ver') { const nueva = x.estado !== 'viendo'; ajusta({ eleccion: { id, fecha: hoy(), nueva, antes: x.estado || '' } }); if (x.k === 's' || x.estado === 'viendo') guarda(id, { estado: 'viendo' }, true); else guarda(id, { estado: 'guardada' }, true); pinta(); $('#esta').scrollIntoView({ block: 'center' }); }
   if (d.a === 'donde') toast(`Apuntado: la ves en ${PLS[d.p]}.`, guarda(id, { dn: d.p }));
   if (d.a === 'hoyno') toast('Hoy no. Otro día puede volver a salir.', guarda(id, { hoyno: hoy() }));
   if (d.a === 'viendo') { const si = x.estado !== 'viendo'; toast(si ? 'Apuntada en lo que estás viendo.' : 'Quitada de lo que estás viendo.', guarda(id, { estado: si ? 'viendo' : '', hoyno: '' })); }
   if (d.a === 'acabada') puntuar({ ...x, estado: 'vista' });
   if (d.a === 'vista') puntuar(x);
   if (d.a === 'dejar') toast('La he quitado de lo que estás viendo.', guarda(id, { estado: 'dejada' }));
-  if (d.a === 'guardar') guarda(id, { estado: x.estado === 'guardada' ? '' : 'guardada' });
+  if (d.a === 'guardar') { const si = x.estado !== 'guardada'; toast(si ? 'Guardada en Pendientes.' : 'Quitada de Pendientes.', guarda(id, { estado: si ? 'guardada' : '' })); }
   if (d.a === 'nunca') toast(x.estado === 'nunca' ? 'Ya no está vetada.' : 'No volverá a salir.', guarda(id, { estado: x.estado === 'nunca' ? '' : 'nunca' }));
   if (d.a === 'borrar') toast('Quitada: ' + x.t, guarda(id, { estado: '', nota: null }));
   pintaIdeas();

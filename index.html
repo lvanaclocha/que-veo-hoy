@@ -72,6 +72,7 @@
         <h2 id="elt">¿Qué te apetece hoy?</h2>
         <div id="elige" role="group" aria-labelledby="elt">
           <button data-modo="seguir" aria-pressed="false"><b>Seguir con lo que estoy viendo</b><span id="elsub"></span></button>
+          <button data-modo="porver" aria-pressed="false"><b>Elegir de mis pendientes</b><span id="pensub"></span></button>
           <button data-modo="nuevo" aria-pressed="false"><b>Empezar algo nuevo</b><span>Tres propuestas para ti</span></button>
         </div>
       </div>
@@ -99,8 +100,13 @@
       <div id="seglista" class="lista"></div>
       <button id="segmas" class="sec">Añadir algo que estoy viendo</button>
     </div>
+    <div id="filtros" hidden></div>
+    <div id="porver" hidden>
+      <p id="pvvacio">Todavía no tienes pendientes. Pulsa «Para luego» en cualquier propuesta o novedad y la tendrás aquí.</p>
+      <div id="pvlista"></div>
+      <div id="pvresto"></div>
+    </div>
     <div id="nuevo" hidden>
-    <div id="filtros"></div>
     <div id="picks"></div>
     <p class="nota" id="conf"></p>
     <form id="pedir" class="banda">
@@ -163,7 +169,7 @@
       <div class="fila"><button id="retsave" class="sec">Guardar cambios</button><button id="retgen" hidden></button></div>
     </div>
     <h2>Cómo elige</h2>
-    <p class="ancho">Primero descarta lo que has visto, lo vetado, lo que no está en tus plataformas y lo que no te da tiempo a ver. Lo que queda se ordena por tus notas: un 10 en una serie de espías empuja a los espías, y un 3 los frena. Un «Hoy no» solo cuenta hoy; un «Nunca» es para siempre, aunque puedes deshacerlo en Mis títulos.</p>
+    <p class="ancho">Primero descarta lo que has visto, lo vetado, lo que no está en tus plataformas y lo que no te da tiempo a ver. Lo que queda se ordena por tus notas: un 10 en una serie de espías empuja a los espías, y un 3 los frena. Lo que dejas para luego no vuelve a salir entre las propuestas: te espera en tus pendientes. Un «Hoy no» solo cuenta hoy; un «Nunca» es para siempre, aunque puedes deshacerlo en Mis títulos.</p>
     <p class="ancho">Lo que se alquila se paga aparte de tus suscripciones. Lleva siempre su etiqueta con el precio y ocupa, como mucho, una de las tres propuestas. Si no te interesa, apágalo en Mis plataformas.</p>
     <p class="nota ancho">Cada título te dice en qué plataforma está en España. Los del catálogo inicial se repasaron el 31 de diciembre de 2026 y las novedades se buscan cada noche. Aun así, las plataformas retiran títulos y cambian el precio de los alquileres sin avisar.</p>
     <p class="nota ancho">Carteles de <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> y <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>. Notas medias de <a href="https://www.filmaffinity.com/es/" target="_blank" rel="noopener">FilmAffinity</a>. Esta app es personal y no tiene relación con ellas ni con las plataformas.</p>
